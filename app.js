@@ -565,3 +565,193 @@ docButton.addEventListener('click', async () => {
     docButton.disabled = docItems.length === 0;
   }
 });
+
+// ---------- Photos to Doc (.docx) ----------
+const photoDocInput = $('#photoDocInput');
+const photoDocDrop = $('#photoDocDrop');
+const photoDocArea = $('#photoDocArea');
+const photoDocList = $('#photoDocList');
+const photoDocButton = $('#photoDocButton');
+const photoDocStatus = $('#photoDocStatus');
+let photoDocPages = [];
+let photoDocDraggedId = null;
+
+function addPhotoDocFiles(files) {
+  const images = [...files].filter((file) => file.type.startsWith('image/'));
+  if (!images.length) { photoDocStatus.textContent = 'Please choose image files.'; return; }
+  photoDocPages.push(...images.map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file), rotation: 0 })));
+  photoDocPages.sort(naturalSort);
+  renderPhotoDoc();
+  photoDocStatus.textContent = `${images.length} photo${images.length === 1 ? '' : 's'} added and sorted.`;
+}
+
+function renderPhotoDoc() {
+  photoDocList.innerHTML = '';
+  photoDocPages.forEach((page, index) => {
+    const card = document.createElement('li');
+    card.className = 'page-card'; card.draggable = true; card.dataset.id = page.id;
+    card.innerHTML = `<div class="thumb"><img src="${page.url}" alt="Photo ${index + 1} preview" style="transform:rotate(${page.rotation}deg)${page.rotation % 180 ? ' scale(.7)' : ''}"></div><div class="card-meta"><span class="page-number">${index + 1}</span><span class="filename" title="${page.file.name}">${page.file.name}</span></div><button class="rotate" type="button" aria-label="Rotate ${page.file.name}">↻</button><button class="remove" type="button" aria-label="Remove ${page.file.name}">×</button>`;
+    card.addEventListener('dragstart', () => { photoDocDraggedId = page.id; card.classList.add('drag-source'); });
+    card.addEventListener('dragend', () => { photoDocDraggedId = null; photoDocList.querySelectorAll('.page-card').forEach((c) => c.classList.remove('drag-source', 'drag-over')); });
+    card.addEventListener('dragover', (event) => { event.preventDefault(); if (photoDocDraggedId !== page.id) card.classList.add('drag-over'); });
+    card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+    card.addEventListener('drop', (event) => { event.preventDefault(); movePhotoDocPage(photoDocDraggedId, page.id); });
+    card.querySelector('.remove').addEventListener('click', () => removePhotoDocPage(page.id));
+    card.querySelector('.rotate').addEventListener('click', (e) => { e.stopPropagation(); page.rotation = (page.rotation + 90) % 360; renderPhotoDoc(); });
+    photoDocList.append(card);
+  });
+  $('#photoDocCount').textContent = `${photoDocPages.length} photo${photoDocPages.length === 1 ? '' : 's'}`;
+  photoDocArea.hidden = photoDocPages.length === 0;
+  photoDocDrop.hidden = photoDocPages.length > 0;
+  photoDocButton.disabled = photoDocPages.length === 0;
+}
+
+function movePhotoDocPage(fromId, toId) {
+  const from = photoDocPages.findIndex((p) => p.id === fromId);
+  const to = photoDocPages.findIndex((p) => p.id === toId);
+  if (from < 0 || to < 0 || from === to) return;
+  photoDocPages.splice(to, 0, photoDocPages.splice(from, 1)[0]);
+  renderPhotoDoc();
+}
+
+function removePhotoDocPage(id) {
+  const page = photoDocPages.find((p) => p.id === id);
+  if (page) URL.revokeObjectURL(page.url);
+  photoDocPages = photoDocPages.filter((p) => p.id !== id);
+  renderPhotoDoc();
+}
+
+async function photoToJpegBytes(file, rotation = 0) {
+  const bitmap = await createImageBitmap(file);
+  const turn = rotation % 180 !== 0;
+  const canvas = document.createElement('canvas');
+  canvas.width = turn ? bitmap.height : bitmap.width;
+  canvas.height = turn ? bitmap.width : bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((rotation * Math.PI) / 180);
+  ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
+}
+
+async function makePhotoDocx() {
+  if (!photoDocPages.length || !window.JSZip) {
+    photoDocStatus.textContent = 'ZIP library could not load. Check your internet connection and try again.';
+    return;
+  }
+  photoDocButton.disabled = true;
+  photoDocStatus.textContent = 'Building your Word document…';
+  try {
+    const zip = new window.JSZip();
+    const size = $('#photoDocSize').value;
+    const orientation = $('#photoDocOrientation').value;
+    const ordered = $('#photoDocReverseOut').checked ? [...photoDocPages].reverse() : photoDocPages;
+
+    // Page dimensions in twips (1 inch = 1440 twips)
+    let pageW = size === 'letter' ? 12240 : 11906;
+    let pageH = size === 'letter' ? 15840 : 16838;
+    if (orientation === 'landscape') [pageW, pageH] = [pageH, pageW];
+    const margin = 720; // 0.5 inch
+    const maxW = (pageW - margin * 2) * 635; // twips -> EMUs
+    const maxH = (pageH - margin * 2) * 635;
+
+    const rels = [];
+    const paragraphs = [];
+
+    for (let i = 0; i < ordered.length; i++) {
+      photoDocStatus.textContent = `Processing photo ${i + 1} / ${ordered.length}…`;
+      const { bytes, width, height } = await photoToJpegBytes(ordered[i].file, ordered[i].rotation);
+      const id = i + 1;
+      const rId = `rId${id}`;
+      zip.file(`word/media/image${id}.jpg`, bytes);
+      rels.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${id}.jpg"/>`);
+
+      const ratio = Math.min(maxW / width, maxH / height);
+      const cx = Math.round(width * ratio);
+      const cy = Math.round(height * ratio);
+
+      paragraphs.push(
+        `<w:p>` +
+          `<w:pPr>${i > 0 ? '<w:pageBreakBefore/>' : ''}<w:jc w:val="center"/></w:pPr>` +
+          `<w:r><w:drawing>` +
+            `<wp:inline distT="0" distB="0" distL="0" distR="0">` +
+              `<wp:extent cx="${cx}" cy="${cy}"/>` +
+              `<wp:docPr id="${id}" name="Photo ${id}"/>` +
+              `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+                `<pic:pic>` +
+                  `<pic:nvPicPr><pic:cNvPr id="${id}" name="image${id}.jpg"/><pic:cNvPicPr/></pic:nvPicPr>` +
+                  `<pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+                  `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+                `</pic:pic>` +
+              `</a:graphicData></a:graphic>` +
+            `</wp:inline>` +
+          `</w:drawing></w:r>` +
+        `</w:p>`
+      );
+    }
+
+    zip.file('[Content_Types].xml',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        `<Default Extension="jpg" ContentType="image/jpeg"/>` +
+        `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+      `</Types>`
+    );
+
+    zip.file('_rels/.rels',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
+      `</Relationships>`
+    );
+
+    zip.file('word/_rels/document.xml.rels',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`
+    );
+
+    zip.file('word/document.xml',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+        `<w:body>` +
+          paragraphs.join('') +
+          `<w:sectPr>` +
+            `<w:pgSz w:w="${pageW}" w:h="${pageH}"${orientation === 'landscape' ? ' w:orient="landscape"' : ''}/>` +
+            `<w:pgMar w:top="${margin}" w:right="${margin}" w:bottom="${margin}" w:left="${margin}" w:header="0" w:footer="0" w:gutter="0"/>` +
+          `</w:sectPr>` +
+        `</w:body>` +
+      `</w:document>`
+    );
+
+    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'photos.docx';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    photoDocStatus.textContent = `Done — ${ordered.length} photo${ordered.length === 1 ? '' : 's'} saved to photos.docx (${formatBytes(blob.size)}).`;
+  } catch (error) {
+    console.error(error);
+    photoDocStatus.textContent = 'Something went wrong while making the Word document. Please try again.';
+  } finally {
+    photoDocButton.disabled = photoDocPages.length === 0;
+  }
+}
+
+$('#photoDocBrowse').addEventListener('click', (e) => { e.stopPropagation(); photoDocInput.click(); });
+$('#photoDocAddMore').addEventListener('click', () => photoDocInput.click());
+photoDocInput.addEventListener('change', (e) => { addPhotoDocFiles(e.target.files); photoDocInput.value = ''; });
+photoDocDrop.addEventListener('click', () => photoDocInput.click());
+photoDocDrop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') photoDocInput.click(); });
+['dragenter', 'dragover'].forEach((t) => photoDocDrop.addEventListener(t, (e) => { e.preventDefault(); photoDocDrop.classList.add('dragging'); }));
+['dragleave', 'drop'].forEach((t) => photoDocDrop.addEventListener(t, (e) => { e.preventDefault(); photoDocDrop.classList.remove('dragging'); }));
+photoDocDrop.addEventListener('drop', (e) => addPhotoDocFiles(e.dataTransfer.files));
+$('#photoDocSort').addEventListener('click', () => { photoDocPages.sort(naturalSort); renderPhotoDoc(); photoDocStatus.textContent = 'Photos sorted by filename.'; });
+$('#photoDocReverse').addEventListener('click', () => { photoDocPages.reverse(); renderPhotoDoc(); photoDocStatus.textContent = 'Photo order reversed.'; });
+$('#photoDocClear').addEventListener('click', () => { photoDocPages.forEach((p) => URL.revokeObjectURL(p.url)); photoDocPages = []; renderPhotoDoc(); photoDocStatus.textContent = 'All photos cleared.'; });
+photoDocButton.addEventListener('click', makePhotoDocx);

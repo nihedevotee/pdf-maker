@@ -221,3 +221,15 @@ footer a:hover { text-decoration: underline; }
 .download--d { background: var(--accent-d); }
 .title-option--d input:focus { border-color: var(--accent-d); }
 #docRender { position: absolute; left: -10000px; top: 0; background: #fff; }
+
+:root { --accent-e: #60a5fa; --accent-e-dim: #1d3354; }
+.tool-panel--e { border-top: 2px solid var(--accent-e); }
+.tool-panel--e .panel-mark { color: var(--accent-e); background: var(--accent-e-dim); }
+.drop-zone--e:hover, .drop-zone--e:focus, .drop-zone--e.dragging { border-color: var(--accent-e); background: #101826; }
+.drop-zone--e button, .text-button--e { color: var(--accent-e); }
+.upload-icon--e { background: var(--accent-e-dim); color: var(--accent-e); }
+.download--e { background: var(--accent-e); }
+.tool-panel--e .page-number { background: var(--accent-e); color: #0a1424; }
+.tool-panel--e .page-card.drag-over { outline-color: var(--accent-e); }
+.tool-panel--e .page-card .rotate { background: var(--accent-e); color: #0a1424; }
+.tool-panel--e .checkbox-option input { accent-color: var(--accent-e); }

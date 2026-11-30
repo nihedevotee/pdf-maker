@@ -182,6 +182,50 @@
           </button>
           <p id="docStatus" class="status" aria-live="polite"></p>
         </article>
+
+        <article class="tool-panel tool-panel--e tool-panel--wide" aria-label="Photos to Word document">
+          <div class="panel-head">
+            <span class="panel-mark">img → docx</span>
+            <h2>Photos to Doc</h2>
+            <p>Drop photos in, drag to reorder, rotate if needed, and download one Word document.</p>
+          </div>
+
+          <div id="photoDocDrop" class="drop-zone drop-zone--e" tabindex="0" role="button" aria-label="Upload photos for Word doc">
+            <input id="photoDocInput" type="file" accept="image/*" multiple hidden />
+            <div class="upload-icon upload-icon--e">↑</div>
+            <h3>Drop photos here</h3>
+            <p>or <button id="photoDocBrowse" type="button">choose files</button> from your device</p>
+            <small>JPG, PNG, WEBP and more · one photo per page</small>
+          </div>
+
+          <div id="photoDocArea" class="pages-area" hidden>
+            <div class="toolbar">
+              <div><strong id="photoDocCount">0 photos</strong><span>drag cards to set the order</span></div>
+              <div class="toolbar-actions">
+                <button id="photoDocSort" class="text-button text-button--e" type="button">sort by filename</button>
+                <button id="photoDocReverse" class="text-button text-button--e" type="button">reverse order</button>
+                <button id="photoDocClear" class="text-button danger" type="button">clear all</button>
+              </div>
+            </div>
+            <ol id="photoDocList" class="image-list" aria-label="Word document pages"></ol>
+            <button id="photoDocAddMore" class="add-more" type="button">+ add more photos</button>
+          </div>
+
+          <div class="options">
+            <label>page size
+              <select id="photoDocSize"><option value="a4">A4</option><option value="letter">Letter</option></select>
+            </label>
+            <label>orientation
+              <select id="photoDocOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+            </label>
+            <label class="checkbox-option"><input id="photoDocReverseOut" type="checkbox" /> reverse page order in output</label>
+          </div>
+
+          <button id="photoDocButton" class="download download--e" type="button" disabled>
+            <span>Download DOCX</span><span class="arrow">→</span>
+          </button>
+          <p id="photoDocStatus" class="status" aria-live="polite"></p>
+        </article>
       </section>
     </main>
     <div id="docRender" aria-hidden="true"></div>
