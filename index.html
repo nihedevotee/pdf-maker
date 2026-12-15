@@ -226,6 +226,76 @@
           </button>
           <p id="photoDocStatus" class="status" aria-live="polite"></p>
         </article>
+
+        <article class="tool-panel tool-panel--f tool-panel--wide" aria-label="Cover page generator">
+          <div class="panel-head">
+            <span class="panel-mark">cover page</span>
+            <h2>Cover Page Generator</h2>
+            <p>Fill in whatever applies, in the style of a university report cover — leave anything blank and it just won't appear.</p>
+          </div>
+
+          <div class="cover-form">
+            <div class="cover-grid">
+              <label>University / institution name
+                <input id="coverUni" type="text" placeholder="e.g. BRAC University" value="BRAC University" />
+              </label>
+              <label>Department
+                <input id="coverDept" type="text" placeholder="e.g. Department of Computer Science &amp; Engineering" />
+              </label>
+              <label>Doc type label
+                <input id="coverDocType" type="text" placeholder="e.g. Course Report, Lab Report, Assignment" />
+              </label>
+              <label>Course / assignment title
+                <input id="coverTitle" type="text" placeholder="e.g. Computer Architecture" />
+              </label>
+              <label>Course code
+                <input id="coverCode" type="text" placeholder="e.g. CSE340" />
+              </label>
+              <label>Assignment / lab / experiment no.
+                <input id="coverAssignNum" type="text" placeholder="e.g. Lab Report No. 4" />
+              </label>
+              <label>Submitted To — name
+                <input id="coverFacName" type="text" placeholder="e.g. Dr. Jane Doe" />
+              </label>
+              <label>Submitted To — initial
+                <input id="coverFacInitial" type="text" placeholder="e.g. JDE" />
+              </label>
+              <label>Date
+                <input id="coverDate" type="text" placeholder="e.g. 25 October 2026" />
+              </label>
+            </div>
+
+            <div class="cover-submitter">
+              <div class="cover-submitter-toggle">
+                <span>Submitted by</span>
+                <label class="radio-option"><input type="radio" name="coverMode" value="single" checked /> one student</label>
+                <label class="radio-option"><input type="radio" name="coverMode" value="group" /> a group</label>
+              </div>
+
+              <div id="coverSingle" class="cover-grid">
+                <label>Name
+                  <input id="coverName" type="text" placeholder="e.g. Younus Mohammad Maheer" />
+                </label>
+                <label>ID
+                  <input id="coverId" type="text" placeholder="e.g. 24301079" />
+                </label>
+                <label>Section
+                  <input id="coverSection" type="text" placeholder="e.g. 24" />
+                </label>
+              </div>
+
+              <div id="coverGroup" class="cover-group-list" hidden>
+                <ol id="coverMembersList" class="cover-members" aria-label="Group members"></ol>
+                <button id="coverAddMember" class="add-more" type="button">+ add group member</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="coverButton" class="download download--f" type="button">
+            <span>Download Cover Page PDF</span><span class="arrow">→</span>
+          </button>
+          <p id="coverStatus" class="status" aria-live="polite"></p>
+        </article>
       </section>
     </main>
     <div id="docRender" aria-hidden="true"></div>

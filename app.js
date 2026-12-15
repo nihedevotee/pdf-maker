@@ -755,3 +755,194 @@ $('#photoDocSort').addEventListener('click', () => { photoDocPages.sort(naturalS
 $('#photoDocReverse').addEventListener('click', () => { photoDocPages.reverse(); renderPhotoDoc(); photoDocStatus.textContent = 'Photo order reversed.'; });
 $('#photoDocClear').addEventListener('click', () => { photoDocPages.forEach((p) => URL.revokeObjectURL(p.url)); photoDocPages = []; renderPhotoDoc(); photoDocStatus.textContent = 'All photos cleared.'; });
 photoDocButton.addEventListener('click', makePhotoDocx);
+
+// ---------- Cover Page Generator ----------
+const coverSingle = $('#coverSingle');
+const coverGroupEl = $('#coverGroup');
+const coverMembersList = $('#coverMembersList');
+const coverButton = $('#coverButton');
+const coverStatus = $('#coverStatus');
+let coverMembers = [];
+
+function addCoverMember() {
+  coverMembers.push({ uid: crypto.randomUUID(), name: '', id: '' });
+  renderCoverMembers();
+}
+function removeCoverMember(uid) {
+  coverMembers = coverMembers.filter((m) => m.uid !== uid);
+  renderCoverMembers();
+}
+function renderCoverMembers() {
+  coverMembersList.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  coverMembers.forEach((m, i) => {
+    const li = document.createElement('li');
+    li.className = 'cover-member-row';
+    li.innerHTML = `<span class="merge-num">${i + 1}</span><input type="text" class="member-name" placeholder="Name" /><input type="text" class="member-id" placeholder="ID" /><button class="merge-remove" type="button" aria-label="Remove member">×</button>`;
+    li.querySelector('.member-name').value = m.name;
+    li.querySelector('.member-id').value = m.id;
+    li.querySelector('.member-name').addEventListener('input', (e) => { m.name = e.target.value; });
+    li.querySelector('.member-id').addEventListener('input', (e) => { m.id = e.target.value; });
+    li.querySelector('.merge-remove').addEventListener('click', () => removeCoverMember(m.uid));
+    frag.append(li);
+  });
+  coverMembersList.append(frag);
+}
+
+document.querySelectorAll('input[name="coverMode"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    const isGroup = $('input[name="coverMode"]:checked').value === 'group';
+    coverSingle.hidden = isGroup;
+    coverGroupEl.hidden = !isGroup;
+    if (isGroup && !coverMembers.length) addCoverMember();
+  });
+});
+$('#coverAddMember').addEventListener('click', addCoverMember);
+
+// A stylised, hand-drawn stand-in for the university seal — not a reproduction
+// of any institution's actual logo artwork, just a circular emblem in the
+// same spirit as the sample cover page.
+function drawCoverSeal(doc, cx, cy, r) {
+  doc.setDrawColor(26, 82, 118);
+  doc.setLineWidth(1.4);
+  doc.circle(cx, cy, r, 'S');
+  doc.setDrawColor(150, 150, 150);
+  doc.setLineWidth(0.9);
+  doc.line(cx - r * 0.5, cy + r * 0.42, cx, cy + r * 0.66);
+  doc.line(cx, cy + r * 0.66, cx + r * 0.5, cy + r * 0.42);
+  doc.setFont('times', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(26, 82, 118);
+  doc.text('UNIVERSITY', cx, cy - 2, { align: 'center' });
+  doc.setFont('times', 'italic');
+  doc.setFontSize(6.5);
+  doc.setTextColor(120, 120, 120);
+  doc.text('SEAL', cx, cy + r * 0.86, { align: 'center' });
+}
+
+function coverVal(id) { return $(id).value.trim(); }
+
+async function makeCoverPage() {
+  if (!window.jspdf) { coverStatus.textContent = 'PDF library could not load. Check your internet connection and try again.'; return; }
+  coverButton.disabled = true; coverStatus.textContent = 'Building your cover page…';
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth();
+    const cx = W / 2;
+    const marginX = 85;
+    let y = 90;
+    let any = false;
+
+    const uni = coverVal('#coverUni');
+    const dept = coverVal('#coverDept');
+    const docType = coverVal('#coverDocType');
+    const title = coverVal('#coverTitle');
+    const code = coverVal('#coverCode');
+    const assignNum = coverVal('#coverAssignNum');
+    const facName = coverVal('#coverFacName');
+    const facInitial = coverVal('#coverFacInitial');
+    const date = coverVal('#coverDate');
+    const mode = $('input[name="coverMode"]:checked').value;
+    const name = coverVal('#coverName'), id = coverVal('#coverId'), section = coverVal('#coverSection');
+    const members = mode === 'group' ? coverMembers.filter((m) => m.name.trim() || m.id.trim()) : [];
+
+    if (uni) {
+      drawCoverSeal(doc, cx, y, 40);
+      y += 64;
+      doc.setFont('times', 'bold'); doc.setFontSize(21); doc.setTextColor(20, 60, 90);
+      doc.text(uni, cx, y, { align: 'center' }); y += 22;
+      any = true;
+    }
+    if (dept) {
+      doc.setFont('times', 'normal'); doc.setFontSize(12.5); doc.setTextColor(46, 110, 150);
+      doc.text(dept, cx, y, { align: 'center' }); y += 18;
+      any = true;
+    }
+    if (uni || dept) {
+      y += 10;
+      doc.setDrawColor(26, 82, 118); doc.setLineWidth(1);
+      doc.line(marginX, y, W - marginX, y);
+      y += 40;
+    }
+
+    if (docType) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(130, 130, 130);
+      doc.text(docType.toUpperCase(), cx, y, { align: 'center' }); y += 26;
+      any = true;
+    }
+    if (title) {
+      doc.setFont('times', 'bold'); doc.setFontSize(26); doc.setTextColor(20, 60, 90);
+      const lines = doc.splitTextToSize(title, W - 150);
+      lines.forEach((l) => { doc.text(l, cx, y, { align: 'center' }); y += 30; });
+      any = true;
+    }
+    if (code) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(46, 110, 150);
+      doc.text(code, cx, y, { align: 'center' }); y += 24;
+      any = true;
+    }
+    if (title || code || docType) {
+      y += 16;
+      doc.setDrawColor(26, 82, 118); doc.setLineWidth(1);
+      doc.line(marginX, y, W - marginX, y);
+      y += 40;
+    }
+
+    const hasSubmitter = mode === 'group' ? members.length > 0 : Boolean(name || id || section);
+    if (hasSubmitter) {
+      doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
+      doc.text(mode === 'group' ? 'Submitted By (Group)' : 'Submitted By', cx, y, { align: 'center' }); y += 20;
+
+      if (mode === 'group') {
+        members.forEach((m) => {
+          doc.setFont('times', 'bold'); doc.setFontSize(13.5); doc.setTextColor(20, 20, 20);
+          const line = [m.name.trim(), m.id.trim() ? `ID: ${m.id.trim()}` : ''].filter(Boolean).join('   ·   ');
+          doc.text(line, cx, y, { align: 'center' }); y += 18;
+        });
+      } else {
+        if (name) { doc.setFont('times', 'bold'); doc.setFontSize(16); doc.setTextColor(20, 20, 20); doc.text(name, cx, y, { align: 'center' }); y += 19; }
+        if (id) { doc.setFont('times', 'normal'); doc.setFontSize(12); doc.setTextColor(60, 60, 60); doc.text(`ID: ${id}`, cx, y, { align: 'center' }); y += 16; }
+        if (section) { doc.setFont('times', 'normal'); doc.setFontSize(12); doc.setTextColor(60, 60, 60); doc.text(`Section: ${section}`, cx, y, { align: 'center' }); y += 16; }
+      }
+      y += 20;
+      any = true;
+    }
+
+    if (facName || facInitial) {
+      doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
+      doc.text('Submitted To', cx, y, { align: 'center' }); y += 18;
+      doc.setFont('times', 'normal'); doc.setFontSize(13); doc.setTextColor(20, 20, 20);
+      const facLine = [facName, facInitial ? `(${facInitial})` : ''].filter(Boolean).join(' ');
+      doc.text(facLine, cx, y, { align: 'center' }); y += 24;
+      any = true;
+    }
+
+    if (assignNum) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(60, 60, 60);
+      doc.text(assignNum, cx, y, { align: 'center' }); y += 20;
+      any = true;
+    }
+
+    if (date) {
+      doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
+      doc.text(date, cx, y, { align: 'center' }); y += 20;
+      any = true;
+    }
+
+    if (!any) {
+      coverStatus.textContent = 'Fill in at least one field first — an all-blank page has nothing to show.';
+      return;
+    }
+
+    doc.save('cover-page.pdf');
+    coverStatus.textContent = 'Done — cover-page.pdf downloaded.';
+  } catch (error) {
+    console.error(error);
+    coverStatus.textContent = 'Something went wrong while making the cover page. Please try again.';
+  } finally {
+    coverButton.disabled = false;
+  }
+}
+
+coverButton.addEventListener('click', makeCoverPage);

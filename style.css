@@ -233,3 +233,39 @@ footer a:hover { text-decoration: underline; }
 .tool-panel--e .page-card.drag-over { outline-color: var(--accent-e); }
 .tool-panel--e .page-card .rotate { background: var(--accent-e); color: #0a1424; }
 .tool-panel--e .checkbox-option input { accent-color: var(--accent-e); }
+
+:root { --accent-f: #34d399; --accent-f-dim: #15362a; }
+.tool-panel--f { border-top: 2px solid var(--accent-f); }
+.tool-panel--f .panel-mark { color: var(--accent-f); background: var(--accent-f-dim); }
+.tool-panel--f .add-more { color: var(--accent-f); }
+.tool-panel--f .merge-num { background: var(--accent-f); color: #072a1c; }
+.download--f { background: var(--accent-f); }
+
+.cover-form { display: flex; flex-direction: column; gap: 18px; }
+.cover-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.cover-grid label {
+  display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted);
+}
+.cover-grid input[type="text"] {
+  background: var(--surface-raised); border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text); font: 500 13px "Inter", sans-serif; padding: 9px 10px; outline: none;
+}
+.cover-grid input[type="text"]:focus { border-color: var(--accent-f); }
+
+.cover-submitter { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--border); padding-top: 16px; }
+.cover-submitter-toggle { display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.radio-option { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+.radio-option input { accent-color: var(--accent-f); cursor: pointer; margin: 0; }
+
+.cover-group-list { display: flex; flex-direction: column; gap: 10px; }
+.cover-members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cover-member-row { display: flex; align-items: center; gap: 8px; }
+.cover-member-row input[type="text"] {
+  flex: 1; min-width: 0; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text); font: 500 13px "Inter", sans-serif; padding: 8px 9px; outline: none;
+}
+.cover-member-row input[type="text"]:focus { border-color: var(--accent-f); }
+
+@media (max-width: 600px) {
+  .cover-grid { grid-template-columns: 1fr 1fr; }
+}
