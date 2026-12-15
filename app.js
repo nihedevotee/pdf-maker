@@ -810,119 +810,146 @@ function drawCoverLogo(doc, cx, cy, width) {
 
 function coverVal(id) { return $(id).value.trim(); }
 
+// Lays out the whole cover page starting at startY. When draw is false, every
+// actual mark (text/line/image) is skipped but y still advances exactly as it
+// would for real — so calling this once with draw:false measures the total
+// content height, and a second call with draw:true at a centered startY
+// renders it for real, vertically centered on the page.
+function layoutCoverPage(doc, fields, startY, draw) {
+  const W = doc.internal.pageSize.getWidth();
+  const cx = W / 2;
+  const marginX = 85;
+  let y = startY;
+  let any = false;
+  const { uni, dept, docType, title, code, assignNum, facName, facInitial, date, mode, name, id, section, members } = fields;
+
+  const text = (s, opts) => { if (draw) doc.text(s, cx, y, { align: 'center', ...opts }); };
+  const hr = () => { if (draw) { doc.setDrawColor(26, 82, 118); doc.setLineWidth(1); doc.line(marginX, y, W - marginX, y); } };
+
+  if (uni) {
+    const logoWidth = 110;
+    const logoHeight = draw ? drawCoverLogo(doc, cx, y, logoWidth) : logoWidth * (428 / 467);
+    y += logoHeight / 2 + 22;
+    doc.setFont('times', 'bold'); doc.setFontSize(21); doc.setTextColor(20, 60, 90);
+    text(uni); y += 22;
+    any = true;
+  }
+  if (dept) {
+    doc.setFont('times', 'normal'); doc.setFontSize(12.5); doc.setTextColor(46, 110, 150);
+    text(`Dept- ${dept}`); y += 18;
+    any = true;
+  }
+  if (uni || dept) {
+    y += 10;
+    hr();
+    y += 40;
+  }
+
+  if (docType) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(130, 130, 130);
+    text(docType.toUpperCase()); y += 26;
+    any = true;
+  }
+  if (title) {
+    doc.setFont('times', 'bold'); doc.setFontSize(26); doc.setTextColor(20, 60, 90);
+    const lines = doc.splitTextToSize(title, W - 150);
+    lines.forEach((l) => { text(l); y += 30; });
+    any = true;
+  }
+  if (code) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(46, 110, 150);
+    text(code); y += 24;
+    any = true;
+  }
+  if (title || code || docType) {
+    y += 16;
+    hr();
+    y += 40;
+  }
+
+  const hasSubmitter = mode === 'group' ? members.length > 0 : Boolean(name || id || section);
+  if (hasSubmitter) {
+    doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
+    text(mode === 'group' ? 'Submitted By (Group)' : 'Submitted By'); y += 20;
+
+    if (mode === 'group') {
+      members.forEach((m) => {
+        doc.setFont('times', 'bold'); doc.setFontSize(13.5); doc.setTextColor(20, 20, 20);
+        const line = [m.name.trim(), m.id.trim() ? `ID: ${m.id.trim()}` : ''].filter(Boolean).join('   ·   ');
+        text(line); y += 18;
+      });
+    } else {
+      if (name) { doc.setFont('times', 'bold'); doc.setFontSize(16); doc.setTextColor(20, 20, 20); text(name); y += 19; }
+      if (id) { doc.setFont('times', 'normal'); doc.setFontSize(12); doc.setTextColor(60, 60, 60); text(`ID: ${id}`); y += 16; }
+      if (section) { doc.setFont('times', 'normal'); doc.setFontSize(12); doc.setTextColor(60, 60, 60); text(`Section: ${section}`); y += 16; }
+    }
+    y += 20;
+    any = true;
+  }
+
+  if (facName || facInitial) {
+    doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
+    text('Submitted To'); y += 18;
+    doc.setFont('times', 'normal'); doc.setFontSize(13); doc.setTextColor(20, 20, 20);
+    const facLine = [facName, facInitial ? `(${facInitial})` : ''].filter(Boolean).join(' ');
+    text(facLine); y += 24;
+    any = true;
+  }
+
+  if (assignNum) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(60, 60, 60);
+    text(assignNum); y += 20;
+    any = true;
+  }
+
+  if (date) {
+    doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
+    text(date); y += 20;
+    any = true;
+  }
+
+  return { endY: y, any };
+}
+
 async function makeCoverPage() {
   if (!window.jspdf) { coverStatus.textContent = 'PDF library could not load. Check your internet connection and try again.'; return; }
   coverButton.disabled = true; coverStatus.textContent = 'Building your cover page…';
   try {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-    const W = doc.internal.pageSize.getWidth();
-    const cx = W / 2;
-    const marginX = 85;
-    let y = 90;
-    let any = false;
+    const H = doc.internal.pageSize.getHeight();
 
-    const uni = coverVal('#coverUni');
-    const dept = coverVal('#coverDept');
-    const docType = coverVal('#coverDocType');
-    const title = coverVal('#coverTitle');
-    const code = coverVal('#coverCode');
-    const assignNum = coverVal('#coverAssignNum');
-    const facName = coverVal('#coverFacName');
-    const facInitial = coverVal('#coverFacInitial');
-    const date = coverVal('#coverDate');
     const mode = $('input[name="coverMode"]:checked').value;
-    const name = coverVal('#coverName'), id = coverVal('#coverId'), section = coverVal('#coverSection');
-    const members = mode === 'group' ? coverMembers.filter((m) => m.name.trim() || m.id.trim()) : [];
+    const fields = {
+      uni: coverVal('#coverUni'),
+      dept: coverVal('#coverDept'),
+      docType: coverVal('#coverDocType'),
+      title: coverVal('#coverTitle'),
+      code: coverVal('#coverCode'),
+      assignNum: coverVal('#coverAssignNum'),
+      facName: coverVal('#coverFacName'),
+      facInitial: coverVal('#coverFacInitial'),
+      date: coverVal('#coverDate'),
+      mode,
+      name: coverVal('#coverName'),
+      id: coverVal('#coverId'),
+      section: coverVal('#coverSection'),
+      members: mode === 'group' ? coverMembers.filter((m) => m.name.trim() || m.id.trim()) : [],
+    };
 
-    if (uni) {
-      const logoWidth = 110;
-      const logoHeight = drawCoverLogo(doc, cx, y, logoWidth);
-      y += logoHeight / 2 + 22;
-      doc.setFont('times', 'bold'); doc.setFontSize(21); doc.setTextColor(20, 60, 90);
-      doc.text(uni, cx, y, { align: 'center' }); y += 22;
-      any = true;
-    }
-    if (dept) {
-      doc.setFont('times', 'normal'); doc.setFontSize(12.5); doc.setTextColor(46, 110, 150);
-      doc.text(dept, cx, y, { align: 'center' }); y += 18;
-      any = true;
-    }
-    if (uni || dept) {
-      y += 10;
-      doc.setDrawColor(26, 82, 118); doc.setLineWidth(1);
-      doc.line(marginX, y, W - marginX, y);
-      y += 40;
-    }
-
-    if (docType) {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(130, 130, 130);
-      doc.text(docType.toUpperCase(), cx, y, { align: 'center' }); y += 26;
-      any = true;
-    }
-    if (title) {
-      doc.setFont('times', 'bold'); doc.setFontSize(26); doc.setTextColor(20, 60, 90);
-      const lines = doc.splitTextToSize(title, W - 150);
-      lines.forEach((l) => { doc.text(l, cx, y, { align: 'center' }); y += 30; });
-      any = true;
-    }
-    if (code) {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(46, 110, 150);
-      doc.text(code, cx, y, { align: 'center' }); y += 24;
-      any = true;
-    }
-    if (title || code || docType) {
-      y += 16;
-      doc.setDrawColor(26, 82, 118); doc.setLineWidth(1);
-      doc.line(marginX, y, W - marginX, y);
-      y += 40;
-    }
-
-    const hasSubmitter = mode === 'group' ? members.length > 0 : Boolean(name || id || section);
-    if (hasSubmitter) {
-      doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
-      doc.text(mode === 'group' ? 'Submitted By (Group)' : 'Submitted By', cx, y, { align: 'center' }); y += 20;
-
-      if (mode === 'group') {
-        members.forEach((m) => {
-          doc.setFont('times', 'bold'); doc.setFontSize(13.5); doc.setTextColor(20, 20, 20);
-          const line = [m.name.trim(), m.id.trim() ? `ID: ${m.id.trim()}` : ''].filter(Boolean).join('   ·   ');
-          doc.text(line, cx, y, { align: 'center' }); y += 18;
-        });
-      } else {
-        if (name) { doc.setFont('times', 'bold'); doc.setFontSize(16); doc.setTextColor(20, 20, 20); doc.text(name, cx, y, { align: 'center' }); y += 19; }
-        if (id) { doc.setFont('times', 'normal'); doc.setFontSize(12); doc.setTextColor(60, 60, 60); doc.text(`ID: ${id}`, cx, y, { align: 'center' }); y += 16; }
-        if (section) { doc.setFont('times', 'normal'); doc.setFontSize(12); doc.setTextColor(60, 60, 60); doc.text(`Section: ${section}`, cx, y, { align: 'center' }); y += 16; }
-      }
-      y += 20;
-      any = true;
-    }
-
-    if (facName || facInitial) {
-      doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
-      doc.text('Submitted To', cx, y, { align: 'center' }); y += 18;
-      doc.setFont('times', 'normal'); doc.setFontSize(13); doc.setTextColor(20, 20, 20);
-      const facLine = [facName, facInitial ? `(${facInitial})` : ''].filter(Boolean).join(' ');
-      doc.text(facLine, cx, y, { align: 'center' }); y += 24;
-      any = true;
-    }
-
-    if (assignNum) {
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.setTextColor(60, 60, 60);
-      doc.text(assignNum, cx, y, { align: 'center' }); y += 20;
-      any = true;
-    }
-
-    if (date) {
-      doc.setFont('times', 'italic'); doc.setFontSize(11); doc.setTextColor(90, 90, 90);
-      doc.text(date, cx, y, { align: 'center' }); y += 20;
-      any = true;
-    }
+    // Pass 1: measure the content height without drawing anything.
+    const { endY: measuredEnd, any } = layoutCoverPage(doc, fields, 0, false);
 
     if (!any) {
       coverStatus.textContent = 'Fill in at least one field first — an all-blank page has nothing to show.';
       return;
     }
+
+    // Pass 2: draw for real, starting far enough down that the whole block
+    // sits vertically centered on the page (with a sensible minimum top margin).
+    const contentHeight = measuredEnd;
+    const startY = Math.max(70, (H - contentHeight) / 2);
+    layoutCoverPage(doc, fields, startY, true);
 
     doc.save('cover-page.pdf');
     coverStatus.textContent = 'Done — cover-page.pdf downloaded.';
