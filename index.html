@@ -296,6 +296,39 @@
           </button>
           <p id="coverStatus" class="status" aria-live="polite"></p>
         </article>
+
+        <article class="tool-panel tool-panel--g tool-panel--wide" aria-label="Split a PDF">
+          <div class="panel-head">
+            <span class="panel-mark">pdf ✂ pdf</span>
+            <h2>Split a PDF</h2>
+            <p>Upload a PDF, set custom page ranges, and get each piece back as its own file. The original is never changed.</p>
+          </div>
+
+          <input id="splitPdfInput" type="file" accept="application/pdf" hidden />
+          <button class="pdf-drop pdf-drop--g" id="splitChoosePdfButton" type="button">
+            <span class="upload-icon upload-icon--g">✂</span>
+            <h3>Choose a PDF file</h3>
+            <span id="splitPdfFileName" class="filename"></span>
+          </button>
+
+          <div id="splitArea" hidden>
+            <div class="toolbar">
+              <div><strong id="splitPageCount">0 pages</strong><span>set a page range for each output file</span></div>
+              <div class="toolbar-actions">
+                <button id="splitAddRange" class="text-button text-button--g" type="button">+ add range</button>
+              </div>
+            </div>
+
+            <ol id="splitRangeList" class="split-range-list" aria-label="Page ranges"></ol>
+
+            <button id="splitButton" class="download download--g" type="button" disabled>
+              <span>Split &amp; Generate</span><span class="arrow">→</span>
+            </button>
+            <p id="splitStatus" class="status" aria-live="polite"></p>
+
+            <ol id="splitResultsList" class="split-results-list" aria-label="Generated PDFs" hidden></ol>
+          </div>
+        </article>
       </section>
     </main>
     <div id="docRender" aria-hidden="true"></div>

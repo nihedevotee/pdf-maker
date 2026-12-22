@@ -269,3 +269,42 @@ footer a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   .cover-grid { grid-template-columns: 1fr 1fr; }
 }
+
+:root { --accent-g: #fbbf24; --accent-g-dim: #473710; }
+.tool-panel--g { border-top: 2px solid var(--accent-g); }
+.tool-panel--g .panel-mark { color: var(--accent-g); background: var(--accent-g-dim); }
+.upload-icon--g { background: var(--accent-g-dim); color: var(--accent-g); }
+.pdf-drop--g:hover, .pdf-drop--g:focus { border-color: var(--accent-g); background: #1f1a0d; }
+.pdf-drop--g .filename { color: var(--accent-g); }
+.text-button--g { color: var(--accent-g); }
+.download--g { background: var(--accent-g); }
+
+.split-range-list, .split-results-list {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+}
+.split-results-list { margin-top: 6px; }
+.split-range-row, .split-result-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px; flex-wrap: wrap;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised); font-size: 12.5px;
+}
+.split-num {
+  min-width: 52px; padding: 2px 6px; border-radius: 4px; background: var(--accent-g); color: #2a2207;
+  font: 700 11px "JetBrains Mono", monospace; text-align: center;
+}
+.split-range-row label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.split-range-row input[type="number"] {
+  width: 76px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text); font: 600 12.5px "JetBrains Mono", monospace; padding: 6px 7px; outline: none;
+}
+.split-range-row input[type="number"]:focus { border-color: var(--accent-g); }
+.split-range-remove {
+  margin-left: auto; border: 0; background: none; color: var(--danger); font-size: 17px; cursor: pointer; padding: 0 4px;
+}
+.split-result-name { flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-result-meta { color: var(--muted); font-size: 11.5px; font-family: "JetBrains Mono", monospace; }
+.split-result-actions { display: flex; gap: 8px; margin-left: auto; }
+.split-result-actions button {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 11.5px "JetBrains Mono", monospace;
+  padding: 6px 10px; border-radius: 4px; cursor: pointer;
+}
+.split-result-actions button:hover { border-color: var(--accent-g); color: var(--accent-g); }

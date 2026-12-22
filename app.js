@@ -962,3 +962,152 @@ async function makeCoverPage() {
 }
 
 coverButton.addEventListener('click', makeCoverPage);
+
+// ---------- Split a PDF ----------
+const splitPdfInput = $('#splitPdfInput');
+const splitChoosePdfButton = $('#splitChoosePdfButton');
+const splitPdfFileName = $('#splitPdfFileName');
+const splitArea = $('#splitArea');
+const splitPageCountEl = $('#splitPageCount');
+const splitAddRangeButton = $('#splitAddRange');
+const splitRangeList = $('#splitRangeList');
+const splitButton = $('#splitButton');
+const splitStatus = $('#splitStatus');
+const splitResultsList = $('#splitResultsList');
+
+let splitSelectedFile = null;
+let splitTotalPages = 0;
+let splitRanges = [];
+let splitResults = []; // { name, url, pageCount } from the last successful split, kept so we can revoke their object URLs later
+
+function addSplitRange(start, end) {
+  splitRanges.push({ id: crypto.randomUUID(), start, end });
+  renderSplitRanges();
+}
+
+function renderSplitRanges() {
+  splitRangeList.innerHTML = '';
+  splitRanges.forEach((range, index) => {
+    const row = document.createElement('li');
+    row.className = 'split-range-row';
+    row.innerHTML = `<span class="split-num">PDF ${index + 1}</span>
+      <label>from <input type="number" class="split-start" min="1" max="${splitTotalPages}" value="${range.start}"></label>
+      <label>to <input type="number" class="split-end" min="1" max="${splitTotalPages}" placeholder="last page" value="${range.end ?? ''}"></label>
+      <button class="split-range-remove" type="button" aria-label="Remove this range">×</button>`;
+    row.querySelector('.split-start').addEventListener('input', (e) => { range.start = Number(e.target.value) || 1; });
+    row.querySelector('.split-end').addEventListener('input', (e) => { range.end = e.target.value ? Number(e.target.value) : null; });
+    const removeBtn = row.querySelector('.split-range-remove');
+    removeBtn.disabled = splitRanges.length === 1;
+    removeBtn.addEventListener('click', () => { splitRanges = splitRanges.filter((r) => r.id !== range.id); renderSplitRanges(); });
+    splitRangeList.append(row);
+  });
+}
+
+function clearSplitResults() {
+  splitResults.forEach((r) => URL.revokeObjectURL(r.url));
+  splitResults = [];
+  splitResultsList.innerHTML = '';
+  splitResultsList.hidden = true;
+}
+
+splitChoosePdfButton.addEventListener('click', () => splitPdfInput.click());
+splitPdfInput.addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!window.PDFLib) { splitStatus.textContent = 'PDF library could not load. Check your internet connection and try again.'; return; }
+  splitStatus.textContent = 'Reading PDF…';
+  try {
+    const { PDFDocument } = window.PDFLib;
+    const bytes = await file.arrayBuffer();
+    const srcDoc = await PDFDocument.load(bytes);
+    splitSelectedFile = file;
+    splitTotalPages = srcDoc.getPageCount();
+    splitPdfFileName.textContent = file.name;
+    splitPageCountEl.textContent = `${splitTotalPages} page${splitTotalPages === 1 ? '' : 's'}`;
+    splitRanges = [{ id: crypto.randomUUID(), start: 1, end: null }];
+    renderSplitRanges();
+    clearSplitResults();
+    splitArea.hidden = false;
+    splitButton.disabled = false;
+    splitStatus.textContent = '';
+  } catch (error) {
+    console.error(error);
+    splitStatus.textContent = 'Could not read that PDF. Please try a different file.';
+  }
+});
+
+splitAddRangeButton.addEventListener('click', () => {
+  const last = splitRanges[splitRanges.length - 1];
+  const nextStart = last ? (last.end ?? last.start) + 1 : 1;
+  addSplitRange(Math.min(nextStart, splitTotalPages || 1), null);
+});
+
+splitButton.addEventListener('click', async () => {
+  if (!splitSelectedFile || !window.PDFLib || !splitTotalPages) return;
+
+  // validate every range before touching the PDF
+  for (let i = 0; i < splitRanges.length; i++) {
+    const { start, end } = splitRanges[i];
+    const resolvedEnd = end ?? splitTotalPages;
+    if (!start || start < 1 || start > splitTotalPages) { splitStatus.textContent = `PDF ${i + 1}: start page must be between 1 and ${splitTotalPages}.`; return; }
+    if (resolvedEnd < start || resolvedEnd > splitTotalPages) { splitStatus.textContent = `PDF ${i + 1}: end page must be between ${start} and ${splitTotalPages}.`; return; }
+  }
+
+  splitButton.disabled = true;
+  splitStatus.textContent = 'Splitting your PDF…';
+  clearSplitResults();
+  try {
+    const { PDFDocument } = window.PDFLib;
+    const bytes = await splitSelectedFile.arrayBuffer();
+    const srcDoc = await PDFDocument.load(bytes);
+    const baseName = splitSelectedFile.name.replace(/\.pdf$/i, '');
+    const newResults = [];
+
+    for (let i = 0; i < splitRanges.length; i++) {
+      const { start, end } = splitRanges[i];
+      const resolvedEnd = end ?? splitTotalPages;
+      const indices = [];
+      for (let p = start - 1; p <= resolvedEnd - 1; p++) indices.push(p);
+
+      const newDoc = await PDFDocument.create();
+      const copiedPages = await newDoc.copyPages(srcDoc, indices);
+      copiedPages.forEach((page) => newDoc.addPage(page));
+      const outBytes = await newDoc.save({ useObjectStreams: true });
+      const blob = new Blob([outBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      newResults.push({ name: `${baseName}-part${i + 1}-p${start}-${resolvedEnd}.pdf`, url, pageCount: indices.length });
+    }
+
+    splitResults = newResults;
+    renderSplitResults();
+    splitStatus.textContent = `Done — ${splitResults.length} PDF${splitResults.length === 1 ? '' : 's'} generated. The original file is untouched.`;
+  } catch (error) {
+    console.error(error);
+    splitStatus.textContent = 'Something went wrong while splitting the PDF. Please try again.';
+  } finally {
+    splitButton.disabled = false;
+  }
+});
+
+function renderSplitResults() {
+  splitResultsList.innerHTML = '';
+  splitResults.forEach((result, index) => {
+    const row = document.createElement('li');
+    row.className = 'split-result-row';
+    row.innerHTML = `<span class="split-num">PDF ${index + 1}</span>
+      <span class="split-result-name" title="${result.name}">${result.name}</span>
+      <span class="split-result-meta">${result.pageCount} page${result.pageCount === 1 ? '' : 's'}</span>
+      <span class="split-result-actions">
+        <button type="button" class="split-preview">Preview</button>
+        <button type="button" class="split-download">Download</button>
+      </span>`;
+    row.querySelector('.split-preview').addEventListener('click', () => window.open(result.url, '_blank', 'noopener'));
+    row.querySelector('.split-download').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.href = result.url; link.download = result.name;
+      document.body.append(link); link.click(); link.remove();
+    });
+    splitResultsList.append(row);
+  });
+  splitResultsList.hidden = splitResults.length === 0;
+}
