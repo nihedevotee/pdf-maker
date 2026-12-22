@@ -312,6 +312,14 @@
           </button>
 
           <div id="splitArea" hidden>
+            <div id="splitPreviewWrap" class="split-preview-wrap">
+              <div class="split-preview-toolbar">
+                <span>Preview — scroll to check pages before splitting</span>
+                <button id="splitTogglePreview" class="text-button text-button--g" type="button">hide preview</button>
+              </div>
+              <iframe id="splitPdfPreview" class="split-pdf-preview" title="PDF preview"></iframe>
+            </div>
+
             <div class="toolbar">
               <div><strong id="splitPageCount">0 pages</strong><span>set a page range for each output file</span></div>
               <div class="toolbar-actions">

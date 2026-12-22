@@ -974,11 +974,15 @@ const splitRangeList = $('#splitRangeList');
 const splitButton = $('#splitButton');
 const splitStatus = $('#splitStatus');
 const splitResultsList = $('#splitResultsList');
+const splitPreviewWrap = $('#splitPreviewWrap');
+const splitPdfPreview = $('#splitPdfPreview');
+const splitTogglePreview = $('#splitTogglePreview');
 
 let splitSelectedFile = null;
 let splitTotalPages = 0;
 let splitRanges = [];
 let splitResults = []; // { name, url, pageCount } from the last successful split, kept so we can revoke their object URLs later
+let splitPreviewUrl = null;
 
 function addSplitRange(start, end) {
   splitRanges.push({ id: crypto.randomUUID(), start, end });
@@ -1027,6 +1031,14 @@ splitPdfInput.addEventListener('change', async (event) => {
     splitRanges = [{ id: crypto.randomUUID(), start: 1, end: null }];
     renderSplitRanges();
     clearSplitResults();
+
+    if (splitPreviewUrl) URL.revokeObjectURL(splitPreviewUrl);
+    splitPreviewUrl = URL.createObjectURL(file);
+    splitPdfPreview.src = splitPreviewUrl;
+    splitPreviewWrap.hidden = false;
+    splitPdfPreview.hidden = false;
+    splitTogglePreview.textContent = 'hide preview';
+
     splitArea.hidden = false;
     splitButton.disabled = false;
     splitStatus.textContent = '';
@@ -1034,6 +1046,12 @@ splitPdfInput.addEventListener('change', async (event) => {
     console.error(error);
     splitStatus.textContent = 'Could not read that PDF. Please try a different file.';
   }
+});
+
+splitTogglePreview.addEventListener('click', () => {
+  const nowHidden = !splitPdfPreview.hidden;
+  splitPdfPreview.hidden = nowHidden;
+  splitTogglePreview.textContent = nowHidden ? 'show preview' : 'hide preview';
 });
 
 splitAddRangeButton.addEventListener('click', () => {
