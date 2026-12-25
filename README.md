@@ -1,4 +1,4 @@
-# ImageOrder PDF
+# IhatePDF
 
 No need to show the world what your files are on iLovePDF. Just do it locally, in ascending order. Simple type shi.
 
