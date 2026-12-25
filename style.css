@@ -6,3 +6,25 @@
 .hero-video{transition:opacity 1.2s ease}
 .hero.intro-finished .hero-video{opacity:0}
 .hero.intro-finished .hero-shade{background:#08090b;transition:background 1.2s ease}
+.eyebrow,.mono,.panel-index,.tab-num,.workspace-foot,.preview-label,.preview-foot,.panel-label,.section-kicker,.repo-link,.hero-foot,.video-toggle span,.helper-note,.file-summary small,.queue-item span{font-size:11px}
+.tab-num{color:#aeb1b8}
+.tool-panel{border:0;box-shadow:none}
+.helper-note{color:#a3a6ad}
+@media(max-width:760px){.tool-tab{font-size:12px}.tool-tab .tab-num{font-size:11px}}
+@media(max-width:520px){.repo-link{font-size:11px}.hero-foot{font-size:11px}.video-toggle span{font-size:11px}.panel-index{font-size:11px}.site-footer>.mono{font-size:11px}.field-label input,.field-label select{font-size:16px}}
+:root{--red:#d51f39;--redbright:#e82c46}
+.workspace-foot{color:#b3b6bc}
+.drop-zone small,.summary-icon{font-size:11px}
+.field-label{font-size:12px}
+.privacy-section .section-kicker,.privacy-link,.site-footer>a:last-child{font-size:11px}
+.site-footer .brand{color:#f0f1f3}
+.site-footer>.mono{color:#b3b6bc}
+.hero{min-height:0}
+.hero-content{padding:52px 42px 36px}
+.hero h1{font-size:clamp(48px,5.8vw,80px)}
+.hero-foot{margin-top:34px}
+.workspace-section{padding-top:54px}
+.section-heading{margin-bottom:24px}
+@media(max-width:760px){.hero-content{padding:42px 24px 30px}.hero h1{font-size:clamp(40px,9vw,58px)}.hero-foot{margin-top:26px}}
+@media(max-width:520px){.hero-content{padding:30px 21px 25px}.hero h1{font-size:clamp(38px,10.2vw,42px)}.hero-foot{margin-top:20px}.workspace-section{padding-top:36px}.section-heading{margin-bottom:20px}.section-heading h2{font-size:34px}}
+.hero-index{display:none}
