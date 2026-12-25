@@ -28,3 +28,10 @@
 @media(max-width:760px){.hero-content{padding:42px 24px 30px}.hero h1{font-size:clamp(40px,9vw,58px)}.hero-foot{margin-top:26px}}
 @media(max-width:520px){.hero-content{padding:30px 21px 25px}.hero h1{font-size:clamp(38px,10.2vw,42px)}.hero-foot{margin-top:20px}.workspace-section{padding-top:36px}.section-heading{margin-bottom:20px}.section-heading h2{font-size:34px}}
 .hero-index{display:none}
+:root{--red:#ff0000;--redbright:#ff0000}
+.button-primary{background:#ff0000;border-color:#ff0000;color:#09090b;border-radius:12px;box-shadow:none}
+.button-primary:hover:not(:disabled){background:#ff0000;border-color:#ff6666;box-shadow:0 4px 18px rgba(255,0,0,.24)}
+.button-primary:active:not(:disabled){transform:translateY(0)}
+.button-quiet,.repo-link{border-radius:10px}
+.brand-symbol{width:38px;height:28px;border-radius:7px;font-size:10px}
+.brand-small .brand-symbol{width:32px;height:23px;font-size:9px}
