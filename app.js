@@ -227,6 +227,7 @@
 
   const video = $("#heroVideo"), toggle = $("#videoToggle"), heroContent = $("#heroContent");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const hero = $(".hero");
   let introRevealed = false;
   function revealHero() {
     if (introRevealed) return;
@@ -243,6 +244,7 @@
     }
     introRevealed = false;
     video.hidden = false;
+    hero.classList.remove("intro-finished");
     heroContent.classList.remove("intro-enter");
     heroContent.classList.add("intro-pending");
     toggle.disabled = false;
@@ -252,6 +254,7 @@
     video.play().catch(() => revealHero());
   }
   video.addEventListener("ended", () => {
+    hero.classList.add("intro-finished");
     revealHero();
     toggle.setAttribute("aria-pressed", "true");
     toggle.innerHTML = '↺ <span>Replay intro</span>';

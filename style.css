@@ -3,3 +3,6 @@
 .hero-shade{background:linear-gradient(90deg,rgba(7,8,10,.58) 0%,rgba(7,8,10,.3) 48%,rgba(7,8,10,.18) 100%),linear-gradient(0deg,#08090b 0%,transparent 32%,rgba(7,8,10,.08))}
 .hero-content.intro-pending{opacity:0;visibility:hidden;transform:translateX(-48px);pointer-events:none}
 .hero-content.intro-enter{opacity:1;visibility:visible;transform:translateX(0);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.75,.25,1)}
+.hero-video{transition:opacity 1.2s ease}
+.hero.intro-finished .hero-video{opacity:0}
+.hero.intro-finished .hero-shade{background:#08090b;transition:background 1.2s ease}
