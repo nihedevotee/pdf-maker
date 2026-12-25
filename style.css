@@ -35,3 +35,10 @@
 .button-quiet,.repo-link{border-radius:10px}
 .brand-symbol{width:38px;height:28px;border-radius:7px;font-size:10px}
 .brand-small .brand-symbol{width:32px;height:23px;font-size:9px}
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.button-primary,.button-quiet,.repo-link{transition:transform 160ms var(--ease-out),background-color 160ms ease,box-shadow 160ms ease,border-color 160ms ease}
+.button-primary:active:not(:disabled),.button-quiet:active,.repo-link:active{transform:scale(.97)}
+.tool-tab{transition:background-color 160ms ease,color 160ms ease}
+@media (hover:hover) and (pointer:fine){.button-primary:hover:not(:disabled){transform:none;box-shadow:0 4px 18px rgba(255,0,0,.24)}}
+@media (hover:none), (pointer:coarse){.button:hover:not(:disabled){transform:none}}
+@media (prefers-reduced-motion:reduce){.button-primary:active:not(:disabled),.button-quiet:active,.repo-link:active{transform:none}.hero-content.intro-enter{transition:none;transform:none}}
