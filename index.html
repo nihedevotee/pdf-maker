@@ -1,354 +1,80 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IhatePDF</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%98%A4%3C/text%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <main class="shell">
-      <header class="site-header">
-        <a class="brand" href="/" aria-label="IhatePDF home"><span class="brand-mark">▣</span>IhatePDF</a>
-        <a class="gh-follow" href="https://github.com/nihedevotee" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.64 0 8.13c0 3.6 2.29 6.65 5.47 7.73.4.08.55-.17.55-.39 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.5-2.69-.95-.09-.23-.48-.95-.82-1.14-.28-.15-.68-.53-.01-.54.63-.01 1.08.59 1.23.83.72 1.22 1.87.88 2.33.67.07-.52.28-.88.51-1.08-1.78-.2-3.64-.9-3.64-4 0-.88.31-1.61.82-2.17-.08-.2-.36-1.03.08-2.15 0 0 .67-.22 2.2.83a7.4 7.4 0 0 1 4 0c1.53-1.05 2.2-.83 2.2-.83.44 1.12.16 1.95.08 2.15.51.56.82 1.28.82 2.17 0 3.11-1.87 3.8-3.65 4 .29.25.54.75.54 1.51 0 1.09-.01 1.97-.01 2.24 0 .22.15.48.55.39A8.13 8.13 0 0 0 16 8.13C16 3.64 12.42 0 8 0Z"/></svg>
-          follow on GitHub, don't be shy
-        </a>
-      </header>
-
-      <section class="hero">
-        <p class="kicker">four tools, zero uploads — everything runs in this tab</p>
-        <h1>Why show your PDF to the world<br />when you can do it <span class="accent-a">locally</span>?</h1>
-        <p class="intro">Build one from a stack of images, flip the page order of one you've already got, merge a whole pile of them, or turn Word docs into PDFs. Nothing leaves your browser.</p>
-      </section>
-
-      <section class="tools-grid">
-        <article class="tool-panel tool-panel--a" aria-label="PDF builder">
-          <div class="panel-head">
-            <span class="panel-mark">img → pdf</span>
-            <h2>Images to PDF</h2>
-            <p>Drop them in, drag to reorder, download one file.</p>
-          </div>
-
-          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload images">
-            <input id="fileInput" type="file" accept="image/*" multiple hidden />
-            <div class="upload-icon">↑</div>
-            <h3>Drop images here</h3>
-            <p>or <button id="browseButton" type="button">choose files</button> from your device</p>
-            <small>JPG, PNG, WEBP and more · select as many as you need</small>
-          </div>
-
-          <div id="pagesArea" class="pages-area" hidden>
-            <div class="toolbar">
-              <div><strong id="pageCount">0 pages</strong><span>drag cards to set the order</span></div>
-              <div class="toolbar-actions">
-                <button id="sortButton" class="text-button" type="button">sort by filename</button>
-                <button id="reverseButton" class="text-button" type="button">reverse order</button>
-                <button id="clearButton" class="text-button danger" type="button">clear all</button>
-              </div>
-            </div>
-            <ol id="imageList" class="image-list" aria-label="PDF pages"></ol>
-            <button id="addMoreButton" class="add-more" type="button">+ add more images</button>
-          </div>
-
-          <div class="options">
-            <label>page size
-              <select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option></select>
-            </label>
-            <label>orientation
-              <select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
-            </label>
-            <label>image fit
-              <select id="fit"><option value="contain">Fit whole image</option><option value="cover">Fill page</option></select>
-            </label>
-            <label class="checkbox-option"><input id="reversePdf" type="checkbox" /> reverse page order in output</label>
-          </div>
-
-          <button id="downloadButton" class="download" type="button" disabled>
-            <span>Download PDF</span><span class="arrow">→</span>
-          </button>
-          <p id="status" class="status" aria-live="polite"></p>
-        </article>
-
-        <article class="tool-panel tool-panel--b" aria-label="Reverse an existing PDF">
-          <div class="panel-head">
-            <span class="panel-mark">pdf ↺</span>
-            <h2>Reverse a PDF</h2>
-            <p>Flip the page order directly — no re-uploading each page as an image.</p>
-          </div>
-
-          <div class="pdf-reverse-body">
-            <input id="pdfInput" type="file" accept="application/pdf" hidden />
-            <button class="pdf-drop" id="choosePdfButton" type="button">
-              <span class="upload-icon upload-icon--b">⇅</span>
-              <h3>Choose a PDF file</h3>
-              <span id="pdfFileName" class="filename"></span>
-            </button>
-
-            <button id="reversePdfFileButton" class="download download--b" type="button" disabled>
-              <span>Reverse &amp; Download</span><span class="arrow">→</span>
-            </button>
-            <p id="pdfStatus" class="status" aria-live="polite"></p>
-          </div>
-
-          <div class="panel-note">
-            <p>Turning "compress" on re-encodes any JPEG images inside the PDF at a lower quality to shrink the file. Layout and text are untouched.</p>
-          </div>
-        </article>
-
-        <article class="tool-panel tool-panel--c tool-panel--wide" aria-label="Merge PDFs">
-          <div class="panel-head">
-            <span class="panel-mark">pdf + pdf</span>
-            <h2>Merge PDFs</h2>
-            <p>Drop PDFs or whole folders, any amount. Natural order: 1, 2, 3 ... 10, 11.</p>
-          </div>
-
-          <div id="mergeDrop" class="drop-zone drop-zone--c" tabindex="0" role="button" aria-label="Upload PDFs or folders">
-            <input id="mergeFileInput" type="file" accept="application/pdf" multiple hidden />
-            <input id="mergeFolderInput" type="file" webkitdirectory multiple hidden />
-            <div class="upload-icon upload-icon--c">+</div>
-            <h3>Drop PDFs or folders here</h3>
-            <p><button id="mergeBrowseFiles" type="button">choose PDFs</button> or <button id="mergeBrowseFolder" type="button">choose a folder</button></p>
-            <small>no file limit · subfolders are included</small>
-          </div>
-
-          <div id="mergeArea" class="pages-area" hidden>
-            <div class="toolbar">
-              <div><strong id="mergeCount">0 PDFs</strong><span>drag rows to set the order</span></div>
-              <div class="toolbar-actions">
-                <button id="mergeAddFiles" class="text-button text-button--c" type="button">add PDFs</button>
-                <button id="mergeAddFolder" class="text-button text-button--c" type="button">add folder</button>
-                <button id="mergeSort" class="text-button text-button--c" type="button">sort</button>
-                <button id="mergeReverse" class="text-button text-button--c" type="button">reverse</button>
-                <button id="mergeClear" class="text-button danger" type="button">clear all</button>
-              </div>
-            </div>
-            <ol id="mergeList" class="merge-list" aria-label="PDFs to merge"></ol>
-          </div>
-
-          <label class="checkbox-option"><input id="mergeEachTitle" type="checkbox" checked /> add a title page before each PDF (uses the file name)</label>
-
-          <label class="title-option">cover page title (optional)
-            <input id="mergeTitle" type="text" placeholder="e.g. Physics Notes" />
-          </label>
-
-          <button id="mergeButton" class="download download--c" type="button" disabled>
-            <span>Merge &amp; Download</span><span class="arrow">→</span>
-          </button>
-          <p id="mergeStatus" class="status" aria-live="polite"></p>
-        </article>
-
-        <article class="tool-panel tool-panel--d tool-panel--wide" aria-label="Docs to PDF">
-          <div class="panel-head">
-            <span class="panel-mark">docx → pdf</span>
-            <h2>Docs to PDF</h2>
-            <p>Drop .docx files or folders. Several docs become one merged PDF, a single doc is just converted.</p>
-          </div>
-
-          <div id="docDrop" class="drop-zone drop-zone--d" tabindex="0" role="button" aria-label="Upload Word documents or folders">
-            <input id="docFileInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden />
-            <input id="docFolderInput" type="file" webkitdirectory multiple hidden />
-            <div class="upload-icon upload-icon--d">W</div>
-            <h3>Drop Word docs or folders here</h3>
-            <p><button id="docBrowseFiles" type="button">choose docs</button> or <button id="docBrowseFolder" type="button">choose a folder</button></p>
-            <small>.docx only · no file limit · subfolders are included</small>
-          </div>
-
-          <div id="docArea" class="pages-area" hidden>
-            <div class="toolbar">
-              <div><strong id="docCount">0 docs</strong><span>drag rows to set the order</span></div>
-              <div class="toolbar-actions">
-                <button id="docAddFiles" class="text-button text-button--d" type="button">add docs</button>
-                <button id="docAddFolder" class="text-button text-button--d" type="button">add folder</button>
-                <button id="docSort" class="text-button text-button--d" type="button">sort</button>
-                <button id="docReverse" class="text-button text-button--d" type="button">reverse</button>
-                <button id="docClear" class="text-button danger" type="button">clear all</button>
-              </div>
-            </div>
-            <ol id="docList" class="merge-list" aria-label="Docs to convert"></ol>
-          </div>
-
-          <label class="checkbox-option"><input id="docEachTitle" type="checkbox" checked /> add a title page before each doc (uses the file name, only when merging)</label>
-
-          <label class="title-option title-option--d">cover page title (optional, only when merging)
-            <input id="docTitle" type="text" placeholder="e.g. Physics Notes" />
-          </label>
-
-          <button id="docButton" class="download download--d" type="button" disabled>
-            <span id="docButtonLabel">Convert &amp; Download</span><span class="arrow">→</span>
-          </button>
-          <p id="docStatus" class="status" aria-live="polite"></p>
-        </article>
-
-        <article class="tool-panel tool-panel--e tool-panel--wide" aria-label="Photos to Word document">
-          <div class="panel-head">
-            <span class="panel-mark">img → docx</span>
-            <h2>Photos to Doc</h2>
-            <p>Drop photos in, drag to reorder, rotate if needed, and download one Word document.</p>
-          </div>
-
-          <div id="photoDocDrop" class="drop-zone drop-zone--e" tabindex="0" role="button" aria-label="Upload photos for Word doc">
-            <input id="photoDocInput" type="file" accept="image/*" multiple hidden />
-            <div class="upload-icon upload-icon--e">↑</div>
-            <h3>Drop photos here</h3>
-            <p>or <button id="photoDocBrowse" type="button">choose files</button> from your device</p>
-            <small>JPG, PNG, WEBP and more · one photo per page</small>
-          </div>
-
-          <div id="photoDocArea" class="pages-area" hidden>
-            <div class="toolbar">
-              <div><strong id="photoDocCount">0 photos</strong><span>drag cards to set the order</span></div>
-              <div class="toolbar-actions">
-                <button id="photoDocSort" class="text-button text-button--e" type="button">sort by filename</button>
-                <button id="photoDocReverse" class="text-button text-button--e" type="button">reverse order</button>
-                <button id="photoDocClear" class="text-button danger" type="button">clear all</button>
-              </div>
-            </div>
-            <ol id="photoDocList" class="image-list" aria-label="Word document pages"></ol>
-            <button id="photoDocAddMore" class="add-more" type="button">+ add more photos</button>
-          </div>
-
-          <div class="options">
-            <label>page size
-              <select id="photoDocSize"><option value="a4">A4</option><option value="letter">Letter</option></select>
-            </label>
-            <label>orientation
-              <select id="photoDocOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
-            </label>
-            <label class="checkbox-option"><input id="photoDocReverseOut" type="checkbox" /> reverse page order in output</label>
-          </div>
-
-          <button id="photoDocButton" class="download download--e" type="button" disabled>
-            <span>Download DOCX</span><span class="arrow">→</span>
-          </button>
-          <p id="photoDocStatus" class="status" aria-live="polite"></p>
-        </article>
-
-        <article class="tool-panel tool-panel--f tool-panel--wide" aria-label="Cover page generator">
-          <div class="panel-head">
-            <span class="panel-mark">cover page</span>
-            <h2>Cover Page Generator</h2>
-            <p>Fill in whatever applies, in the style of a university report cover — leave anything blank and it just won't appear.</p>
-          </div>
-
-          <div class="cover-form">
-            <div class="cover-grid">
-              <label>University / institution name
-                <input id="coverUni" type="text" placeholder="e.g. BRAC University" value="BRAC University" />
-              </label>
-              <label>Department
-                <input id="coverDept" type="text" placeholder="e.g. CS, EEE, BBA — shown as 'Dept- ...'" />
-              </label>
-              <label>Doc type label
-                <input id="coverDocType" type="text" placeholder="e.g. Course Report, Lab Report, Assignment" />
-              </label>
-              <label>Course / assignment title
-                <input id="coverTitle" type="text" placeholder="e.g. Computer Architecture" />
-              </label>
-              <label>Course code
-                <input id="coverCode" type="text" placeholder="e.g. CSE340" />
-              </label>
-              <label>Assignment / lab / experiment no.
-                <input id="coverAssignNum" type="text" placeholder="e.g. Lab Report No. 4" />
-              </label>
-              <label>Submitted To — name
-                <input id="coverFacName" type="text" placeholder="e.g. Dr. Jane Doe" />
-              </label>
-              <label>Submitted To — initial
-                <input id="coverFacInitial" type="text" placeholder="e.g. JDE" />
-              </label>
-              <label>Date
-                <input id="coverDate" type="text" placeholder="e.g. 25 October 2026" />
-              </label>
-            </div>
-
-            <div class="cover-submitter">
-              <div class="cover-submitter-toggle">
-                <span>Submitted by</span>
-                <label class="radio-option"><input type="radio" name="coverMode" value="single" checked /> one student</label>
-                <label class="radio-option"><input type="radio" name="coverMode" value="group" /> a group</label>
-              </div>
-
-              <div id="coverSingle" class="cover-grid">
-                <label>Name
-                  <input id="coverName" type="text" placeholder="e.g. Younus Mohammad Maheer" />
-                </label>
-                <label>ID
-                  <input id="coverId" type="text" placeholder="e.g. 24301079" />
-                </label>
-                <label>Section
-                  <input id="coverSection" type="text" placeholder="e.g. 24" />
-                </label>
-              </div>
-
-              <div id="coverGroup" class="cover-group-list" hidden>
-                <ol id="coverMembersList" class="cover-members" aria-label="Group members"></ol>
-                <button id="coverAddMember" class="add-more" type="button">+ add group member</button>
-              </div>
-            </div>
-          </div>
-
-          <button id="coverButton" class="download download--f" type="button">
-            <span>Download Cover Page PDF</span><span class="arrow">→</span>
-          </button>
-          <p id="coverStatus" class="status" aria-live="polite"></p>
-        </article>
-
-        <article class="tool-panel tool-panel--g tool-panel--wide" aria-label="Split a PDF">
-          <div class="panel-head">
-            <span class="panel-mark">pdf ✂ pdf</span>
-            <h2>Split a PDF</h2>
-            <p>Upload a PDF, set custom page ranges, and get each piece back as its own file. The original is never changed.</p>
-          </div>
-
-          <input id="splitPdfInput" type="file" accept="application/pdf" hidden />
-          <button class="pdf-drop pdf-drop--g" id="splitChoosePdfButton" type="button">
-            <span class="upload-icon upload-icon--g">✂</span>
-            <h3>Choose a PDF file</h3>
-            <span id="splitPdfFileName" class="filename"></span>
-          </button>
-
-          <div id="splitArea" hidden>
-            <div id="splitPreviewWrap" class="split-preview-wrap">
-              <div class="split-preview-toolbar">
-                <span>Preview — scroll to check pages before splitting</span>
-                <button id="splitTogglePreview" class="text-button text-button--g" type="button">hide preview</button>
-              </div>
-              <iframe id="splitPdfPreview" class="split-pdf-preview" title="PDF preview"></iframe>
-            </div>
-
-            <div class="toolbar">
-              <div><strong id="splitPageCount">0 pages</strong><span>set a page range for each output file</span></div>
-              <div class="toolbar-actions">
-                <button id="splitAddRange" class="text-button text-button--g" type="button">+ add range</button>
-              </div>
-            </div>
-
-            <ol id="splitRangeList" class="split-range-list" aria-label="Page ranges"></ol>
-
-            <button id="splitButton" class="download download--g" type="button" disabled>
-              <span>Split &amp; Generate</span><span class="arrow">→</span>
-            </button>
-            <p id="splitStatus" class="status" aria-live="polite"></p>
-
-            <ol id="splitResultsList" class="split-results-list" aria-label="Generated PDFs" hidden></ol>
-          </div>
-        </article>
-      </section>
-    </main>
-    <div id="docRender" aria-hidden="true"></div>
-    <footer>
-      <p>Made for orderly pages. Nothing is uploaded to a server — <a href="https://github.com/nihedevotee" target="_blank" rel="noopener">check the code, and follow along on GitHub</a> if you're into that kind of thing.</p>
-    </footer>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.2/dist/docx-preview.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="app.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080a">
+  <meta name="description" content="Private, simple document tools. Convert PDFs and images right in your browser.">
+  <title>I hate PDF — Document tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="I hate PDF home"><span class="brand-symbol" aria-hidden="true">PDF</span><span>I hate PDF</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#workspace">Tools</a><a href="#privacy">Privacy</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/shadman05-SHAMAH/pdf-maker" target="_blank" rel="noopener noreferrer"><span class="repo-icon" aria-hidden="true">⌘</span><span>View source</span><span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <video class="hero-video" id="heroVideo" muted playsinline autoplay preload="metadata" aria-hidden="true">
+        <source src="assets/hero-carousel.mp4" type="video/mp4">
+      </video>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-content intro-pending" id="heroContent">
+        <div class="eyebrow"><span class="live-dot"></span> DOCUMENT TOOLS <span class="eyebrow-line"></span> LOCAL PROCESSING</div>
+        <h1>PDFs and images,<br><span>handled simply.</span></h1>
+        <p class="hero-copy">Convert files, build a cover page, and keep everything on your device.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#workspace">Choose a tool <span aria-hidden="true">↘</span></a>
+          <a class="button button-quiet" href="#privacy">Privacy details <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-foot"><span class="mono">NO ACCOUNT REQUIRED</span><span class="hero-foot-rule"></span><span class="mono">LOCAL PROCESSING</span><button id="videoToggle" class="video-toggle" type="button" aria-pressed="false">Ⅱ <span>Pause motion</span></button></div>
+      </div>
+      <div class="hero-index mono" aria-hidden="true">DOC SYSTEM / 01</div>
+    </section>
+    <section class="workspace-section" id="workspace">
+      <div class="section-heading"><div><p class="section-kicker mono">TOOLS / 04</p><h2>What do you<br><span>need to do?</span></h2></div><p class="section-aside">Convert a file or build a cover page. Processing happens in your browser.</p></div>
+      <div class="tool-tabs" role="tablist" aria-label="Document tools">
+        <button class="tool-tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-doc" id="tab-doc" data-panel="panel-doc"><span class="tab-num">01</span><span>PDF to Doc</span><span class="tab-arrow">↗</span></button>
+        <button class="tool-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-image" id="tab-image" data-panel="panel-image"><span class="tab-num">02</span><span>PDF to Image</span><span class="tab-arrow">↗</span></button>
+        <button class="tool-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-imgpdf" id="tab-imgpdf" data-panel="panel-imgpdf"><span class="tab-num">03</span><span>Image to PDF</span><span class="tab-arrow">↗</span></button>
+        <button class="tool-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-cover" id="tab-cover" data-panel="panel-cover"><span class="tab-num">04</span><span>Cover builder</span><span class="tab-arrow">↗</span></button>
+      </div>
+      <div class="tool-panel active" id="panel-doc" role="tabpanel" aria-labelledby="tab-doc">
+        <div class="panel-intro"><div><span class="panel-label mono"><span class="label-mark">↳</span> PDF / DOCX</span><h3>PDF to Document</h3><p>Extract selectable PDF text into an editable Word document. Scanned pages need OCR.</p></div><span class="panel-index mono">01 — CONVERT</span></div>
+        <div class="convert-layout"><div class="drop-zone" data-drop="doc"><input id="docFile" type="file" accept="application/pdf,.pdf" hidden><span class="drop-glyph">↑</span><strong>Drop your PDF here</strong><span>or <button class="inline-button" type="button" data-browse="doc">browse files</button></span><small>PDF · processed locally</small></div><div class="file-summary" id="docSummary"><span class="summary-icon">PDF</span><div><strong id="docName">No file selected</strong><small id="docMeta">Choose a PDF to begin</small></div><button class="remove-file" type="button" data-clear="doc" aria-label="Remove selected PDF" hidden>×</button></div></div>
+        <div class="panel-controls"><label class="field-label" for="docTitle">Document name<input id="docTitle" type="text" value="converted-document" maxlength="80"></label><button class="button button-primary action-button" type="button" id="convertDoc" disabled>Convert to DOCX <span>→</span></button></div><p class="status" id="docStatus" aria-live="polite"></p><p class="helper-note">Text and basic reading order are extracted. Complex layouts, tables, and scanned pages may need OCR or manual formatting.</p>
+      </div>
+      <div class="tool-panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+        <div class="panel-intro"><div><span class="panel-label mono"><span class="label-mark">↳</span> PDF / PNG</span><h3>PDF to Image</h3><p>Save each PDF page as a PNG. Download all pages in one ZIP.</p></div><span class="panel-index mono">02 — EXPORT</span></div>
+        <div class="convert-layout"><div class="drop-zone" data-drop="image"><input id="imagePdfFile" type="file" accept="application/pdf,.pdf" hidden><span class="drop-glyph">↑</span><strong>Drop your PDF here</strong><span>or <button class="inline-button" type="button" data-browse="image">browse files</button></span><small>PDF · pages exported as PNG</small></div><div class="file-summary"><span class="summary-icon">PDF</span><div><strong id="imageName">No file selected</strong><small id="imageMeta">Choose a PDF to begin</small></div><button class="remove-file" type="button" data-clear="image" aria-label="Remove selected PDF" hidden>×</button></div></div>
+        <div class="panel-controls"><label class="field-label" for="imageScale">Image quality<select id="imageScale"><option value="1.5">Standard · 150%</option><option value="2" selected>High · 200%</option><option value="3">Print · 300%</option></select></label><button class="button button-primary action-button" type="button" id="convertImage" disabled>Export PNGs <span>→</span></button></div><p class="status" id="imageStatus" aria-live="polite"></p>
+      </div>
+      <div class="tool-panel" id="panel-imgpdf" role="tabpanel" aria-labelledby="tab-imgpdf" hidden>
+        <div class="panel-intro"><div><span class="panel-label mono"><span class="label-mark">↳</span> IMAGE / PDF</span><h3>Image to PDF</h3><p>Add images, set their order, and export one PDF.</p></div><span class="panel-index mono">03 — ASSEMBLE</span></div>
+        <div class="convert-layout"><div class="drop-zone" data-drop="imgpdf"><input id="imagesFile" type="file" accept="image/*" multiple hidden><span class="drop-glyph">↑</span><strong>Drop images here</strong><span>or <button class="inline-button" type="button" data-browse="imgpdf">browse files</button></span><small>JPG · PNG · WEBP · multiple files</small></div><div class="queue-wrap"><div class="queue-head"><span>FILE QUEUE</span><span id="queueCount">0 files</span></div><ol class="file-queue" id="imageQueue"><li class="queue-empty">Your selected images will appear here.</li></ol></div></div>
+        <div class="panel-controls"><label class="field-label" for="pageFormat">Page format<select id="pageFormat"><option value="a4">A4</option><option value="letter">Letter</option><option value="auto">Match image size</option></select></label><label class="field-label" for="pageOrientation">Orientation<select id="pageOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><button class="button button-primary action-button" id="imagesToPdf" type="button" disabled>Build PDF <span>→</span></button></div><p class="status" id="imgPdfStatus" aria-live="polite"></p>
+      </div>
+      <div class="tool-panel" id="panel-cover" role="tabpanel" aria-labelledby="tab-cover" hidden>
+        <div class="panel-intro"><div><span class="panel-label mono"><span class="label-mark">↳</span> COVER / PDF</span><h3>Cover Page Builder</h3><p>Add an institution, title, course, and author. Preview the cover before downloading.</p></div><span class="panel-index mono">04 — COMPOSE</span></div>
+        <div class="cover-layout"><div class="cover-fields"><label class="field-label">Institution<input id="coverInstitution" type="text" placeholder="University or institution"></label><label class="field-label">Document title<input id="coverTitle" type="text" placeholder="e.g. Design Research Report"></label><label class="field-label">Course or department<input id="coverCourse" type="text" placeholder="e.g. Interaction Design"></label><div class="field-row"><label class="field-label">Prepared by<input id="coverAuthor" type="text" placeholder="Your name"></label><label class="field-label">Date<input id="coverDate" type="text"></label></div><label class="field-label">Instructor / submitted to<input id="coverInstructor" type="text" placeholder="Optional"></label></div><div class="cover-preview"><span class="mono preview-label">LIVE COVER PREVIEW</span><div class="paper-preview"><span class="paper-rule"></span><span class="paper-school" id="previewInstitution">INSTITUTION</span><span class="paper-title" id="previewTitle">Document title</span><span class="paper-course" id="previewCourse">Course or department</span><span class="paper-spacer"></span><span class="paper-author" id="previewAuthor">Prepared by</span><span class="paper-date" id="previewDate"></span></div><span class="preview-foot mono">A4 / PORTRAIT / 01</span></div></div>
+        <div class="panel-controls cover-actions"><label class="field-label" for="coverFormat">Page format<select id="coverFormat"><option value="a4">A4</option><option value="letter">Letter</option></select></label><button class="button button-primary action-button" type="button" id="makeCover">Download cover PDF <span>→</span></button></div><p class="status" id="coverStatus" aria-live="polite"></p>
+      </div>
+      <div class="workspace-foot"><span class="mono">RUNS IN YOUR BROWSER</span><span class="foot-sep"></span><span>PDF.js · jsPDF · DOCX</span><span class="foot-sep"></span><span class="mono">NO FILE UPLOADS</span></div>
+    </section>
+    <section class="privacy-section" id="privacy"><div class="privacy-mark">⌑</div><div><p class="section-kicker mono">FILE HANDLING</p><h2>Your files stay on your device.</h2><p>These tools run in this browser and do not send files to a server. PDF to DOCX extracts selectable text; scanned pages need OCR.</p></div><a class="privacy-link" href="#workspace">Back to tools ↑</a></section>
+  </main>
+  <footer class="site-footer"><a class="brand brand-small" href="#top"><span class="brand-symbol" aria-hidden="true">PDF</span><span>I hate PDF</span></a><span class="mono">DOCUMENT TOOLS THAT RUN LOCALLY.</span><a href="https://github.com/shadman05-SHAMAH/pdf-maker" target="_blank" rel="noopener noreferrer">Open source ↗</a></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>
