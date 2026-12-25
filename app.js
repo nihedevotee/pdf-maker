@@ -225,17 +225,50 @@
     } catch (error) { console.error(error); setStatus("coverStatus", "Could not create the cover page. Please try again.", "error"); }
   });
 
-  const video = $("#heroVideo"), toggle = $("#videoToggle");
+  const video = $("#heroVideo"), toggle = $("#videoToggle"), heroContent = $("#heroContent");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function applyMotionPreference() {
-    if (reduceMotion.matches) { video.pause(); video.hidden = true; toggle.disabled = true; toggle.querySelector("span").textContent = "Reduced motion"; }
-    else { video.hidden = false; toggle.disabled = false; video.play().catch(() => {}); }
+  let introRevealed = false;
+  function revealHero() {
+    if (introRevealed) return;
+    introRevealed = true;
+    heroContent.classList.remove("intro-pending");
+    heroContent.classList.add("intro-enter");
   }
-  applyMotionPreference();
-  reduceMotion.addEventListener?.("change", applyMotionPreference);
-  toggle.addEventListener("click", () => {
-    if (video.paused) { video.play().catch(() => {}); toggle.setAttribute("aria-pressed", "false"); toggle.innerHTML = 'Ⅱ <span>Pause motion</span>'; }
-    else { video.pause(); toggle.setAttribute("aria-pressed", "true"); toggle.innerHTML = '▶ <span>Play motion</span>'; }
+  function beginIntro() {
+    if (reduceMotion.matches) {
+      video.pause(); video.hidden = true; toggle.disabled = true;
+      toggle.innerHTML = '<span>Reduced motion</span>';
+      revealHero();
+      return;
+    }
+    introRevealed = false;
+    video.hidden = false;
+    heroContent.classList.remove("intro-enter");
+    heroContent.classList.add("intro-pending");
+    toggle.disabled = false;
+    toggle.setAttribute("aria-pressed", "false");
+    toggle.innerHTML = 'Ⅱ <span>Pause motion</span>';
+    video.currentTime = 0;
+    video.play().catch(() => revealHero());
+  }
+  video.addEventListener("ended", () => {
+    revealHero();
+    toggle.setAttribute("aria-pressed", "true");
+    toggle.innerHTML = '↺ <span>Replay intro</span>';
   });
-  video.addEventListener("error", () => { video.hidden = true; });
+  video.addEventListener("error", () => { video.hidden = true; revealHero(); });
+  toggle.addEventListener("click", () => {
+    if (video.ended) { beginIntro(); return; }
+    if (video.paused) {
+      video.play().catch(() => revealHero());
+      toggle.setAttribute("aria-pressed", "false");
+      toggle.innerHTML = 'Ⅱ <span>Pause motion</span>';
+    } else {
+      video.pause();
+      toggle.setAttribute("aria-pressed", "true");
+      toggle.innerHTML = '▶ <span>Resume intro</span>';
+    }
+  });
+  reduceMotion.addEventListener?.("change", beginIntro);
+  beginIntro();
 })();
