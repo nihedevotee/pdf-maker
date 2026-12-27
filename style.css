@@ -530,10 +530,8 @@
 }
 
 /* 10. Liquid Heart */
-.footer-right{display:flex;align-items:center;gap:18px}
-.footer-right>a{font:500 11px var(--mono);text-decoration:none;color:#c9cbd0;transition:color 160ms ease}
-.footer-right>a:hover{color:#fff}
-.liquid-heart{
+.footer-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.footer-right .liquid-heart{
   position:relative;
   display:inline-flex;
   align-items:center;
@@ -544,12 +542,17 @@
   border-radius:999px;
   background:#121418;
   color:#d6d7db;
+  text-decoration:none;
   cursor:pointer;
   overflow:visible;
-  transition:border-color 180ms ease,color 180ms ease,transform 180ms var(--ease-out);
+  transition:border-color 180ms ease,color 180ms ease,background-color 180ms ease,transform 180ms var(--ease-out);
 }
-.liquid-heart:hover{border-color:#ff5c70;color:#fff}
-.liquid-heart:active{transform:scale(.95)}
+.footer-right .liquid-heart:hover,.footer-right .liquid-heart:focus-visible{
+  border-color:rgba(223,38,64,.65);
+  color:#fff;
+  background:rgba(200,30,54,.12);
+}
+.footer-right .liquid-heart:active{transform:scale(.95)}
 .heart-svg{overflow:visible;flex:0 0 auto;transition:transform 320ms var(--ease-spring)}
 .heart-outline{transition:stroke 200ms ease}
 .heart-liquid{
@@ -557,14 +560,9 @@
   transition:transform 580ms var(--ease-out);
 }
 .heart-wave{transform:translateX(0)}
-.liquid-heart.is-loved{
-  border-color:rgba(223,38,64,.65);
-  color:#fff;
-  background:rgba(200,30,54,.12);
-}
-.liquid-heart.is-loved .heart-outline{stroke:#df2640}
-.liquid-heart.is-loved .heart-liquid{transform:translateY(-2px)}
-.liquid-heart.is-loved .heart-wave{animation:heartWave 1.6s linear infinite}
+.footer-right .liquid-heart:hover .heart-outline,.footer-right .liquid-heart:focus-visible .heart-outline,.liquid-heart.is-loved .heart-outline{stroke:#df2640}
+.footer-right .liquid-heart:hover .heart-liquid,.footer-right .liquid-heart:focus-visible .heart-liquid,.liquid-heart.is-loved .heart-liquid{transform:translateY(-2px)}
+.footer-right .liquid-heart:hover .heart-wave,.footer-right .liquid-heart:focus-visible .heart-wave,.liquid-heart.is-loved .heart-wave{animation:heartWave 1.6s linear infinite}
 .liquid-heart.is-popping .heart-svg{animation:heartPop 420ms var(--ease-spring)}
 @keyframes heartWave{from{transform:translateX(0)}to{transform:translateX(24px)}}
 @keyframes heartPop{
@@ -782,3 +780,104 @@ body{background:var(--canvas);-webkit-font-smoothing:antialiased;text-rendering:
 .label-mark{color:var(--accent-hover)}
 .workspace-foot{color:var(--muted-aa)}
 .site-header{border-bottom:1px solid rgba(255,255,255,.07)}
+
+/* ---------- Per-Tool Color Themes (hover, active tab, and controls inside each panel) ---------- */
+#tab-imgpdf,#panel-imgpdf,#toolsMenu [data-jump-tab="tab-imgpdf"]{--tool-color:#fb923c;--tool-rgb:251,146,60;--tool-ink:#0e0a06}
+#tab-reverse,#panel-reverse,#toolsMenu [data-jump-tab="tab-reverse"]{--tool-color:#22d3ee;--tool-rgb:34,211,238;--tool-ink:#061114}
+#tab-merge,#panel-merge,#toolsMenu [data-jump-tab="tab-merge"]{--tool-color:#c084fc;--tool-rgb:192,132,252;--tool-ink:#100818}
+#tab-docs,#panel-docs,#toolsMenu [data-jump-tab="tab-docs"]{--tool-color:#f472b6;--tool-rgb:244,114,182;--tool-ink:#16070f}
+#tab-photodoc,#panel-photodoc,#toolsMenu [data-jump-tab="tab-photodoc"]{--tool-color:#60a5fa;--tool-rgb:96,165,250;--tool-ink:#07101b}
+#tab-cover,#panel-cover,#toolsMenu [data-jump-tab="tab-cover"]{--tool-color:#4ade80;--tool-rgb:74,222,128;--tool-ink:#06140b}
+#tab-split,#panel-split,#toolsMenu [data-jump-tab="tab-split"]{--tool-color:#facc15;--tool-rgb:250,204,21;--tool-ink:#141004}
+#tab-image,#panel-image,#toolsMenu [data-jump-tab="tab-image"]{--tool-color:#ff6363;--tool-rgb:255,99,99;--tool-ink:#180707}
+
+/* Tabs: distinct hover & active colors + dynamic gliding indicator */
+.tool-tab{
+  transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease;
+}
+.tool-tab:hover:not(.active){
+  color:var(--tool-color);
+  background:linear-gradient(180deg,rgba(var(--tool-rgb),.14),rgba(var(--tool-rgb),.03));
+  box-shadow:inset 0 -2px 0 var(--tool-color);
+}
+.tool-tab.active{color:var(--tool-color)}
+.tool-tab:focus-visible{outline-color:var(--tool-color)}
+.tab-glider{
+  background:linear-gradient(180deg,rgba(var(--glider-rgb,251,146,60),.2),rgba(var(--glider-rgb,251,146,60),.05));
+  box-shadow:inset 0 -2px 0 var(--glider-color,#fb923c),0 0 18px rgba(var(--glider-rgb,251,146,60),.16);
+  transition:transform 280ms var(--ease-in-out),width 280ms var(--ease-in-out),height 280ms var(--ease-in-out),background 240ms ease,box-shadow 240ms ease;
+}
+
+/* Header Tools dropdown menu items match their tool color */
+#toolsMenu [data-jump-tab]:hover,#toolsMenu [data-jump-tab]:focus-visible{
+  background:rgba(var(--tool-rgb),.18);
+  color:var(--tool-color);
+}
+#toolsMenu [data-jump-tab].is-current{
+  background:rgba(var(--tool-rgb),.14);
+  color:var(--tool-color);
+}
+
+/* Controls under each option inherit that tool's color */
+.tool-panel .label-mark{color:var(--tool-color)}
+.tool-panel .drop-zone:hover,.tool-panel .drop-zone:focus-within,.tool-panel .drop-zone.dragging{
+  border-color:var(--tool-color);
+  background:
+    radial-gradient(circle at 1px 1px,rgba(var(--tool-rgb),.1) 1px,transparent 0) 0 0/22px 22px,
+    rgba(var(--tool-rgb),.06);
+}
+.tool-panel .drop-zone:hover::before,.tool-panel .drop-zone:hover::after,.tool-panel .drop-zone.dragging::before,.tool-panel .drop-zone.dragging::after{
+  border-color:var(--tool-color);
+}
+.tool-panel .drop-zone:hover .drop-glyph,.tool-panel .drop-zone.dragging .drop-glyph{
+  border-color:rgba(var(--tool-rgb),.65);
+  color:var(--tool-color);
+}
+.tool-panel .inline-button,.tool-panel .text-button:not(.danger){color:var(--tool-color)}
+.tool-panel .inline-button:hover,.tool-panel .text-button:not(.danger):hover{color:#fff}
+.tool-panel .add-more:hover{
+  border-color:rgba(var(--tool-rgb),.7);
+  color:var(--tool-color);
+  background:rgba(var(--tool-rgb),.06);
+}
+.tool-panel .checkbox-option input,.tool-panel .radio-option input{accent-color:var(--tool-color)}
+.tool-panel .field-label input:focus,.tool-panel .field-label select:focus,.tool-panel .cover-member-row input[type="text"]:focus,.tool-panel .split-range-row input[type="number"]:focus{
+  border-color:var(--tool-color);
+  box-shadow:0 0 0 2px rgba(var(--tool-rgb),.2);
+}
+.tool-panel .page-card.drag-over,.tool-panel .merge-row.drag-over{
+  border-color:var(--tool-color);
+  outline:1px solid var(--tool-color);
+  background:rgba(var(--tool-rgb),.06);
+}
+.tool-panel .page-card .rotate:hover,.tool-panel .move-btn:hover:not(:disabled){
+  border-color:rgba(var(--tool-rgb),.7);
+  color:var(--tool-color);
+  background:rgba(var(--tool-rgb),.1);
+}
+.tool-panel .page-number,.tool-panel .merge-num,.tool-panel .split-num{
+  background:rgba(var(--tool-rgb),.15);
+  border-color:rgba(var(--tool-rgb),.38);
+  color:var(--tool-color);
+}
+.tool-panel .button-primary:not(:disabled){
+  background:var(--tool-color);
+  border-color:var(--tool-color);
+  color:var(--tool-ink);
+}
+.tool-panel .button-primary:hover:not(:disabled){
+  background:var(--tool-color);
+  border-color:var(--tool-color);
+  filter:brightness(1.08);
+  box-shadow:0 4px 18px rgba(var(--tool-rgb),.3);
+}
+.tool-panel .action-button.is-working{border-color:var(--tool-color) !important}
+.tool-panel .action-button.is-working::before{
+  background:linear-gradient(90deg,transparent,rgba(var(--tool-rgb),.52),rgba(var(--tool-rgb),.28),transparent);
+}
+.tool-panel .split-result-actions button:hover{
+  border-color:var(--tool-color);
+  color:var(--tool-color);
+  background:rgba(var(--tool-rgb),.08);
+}
+.tool-panel :is(a,button,input,select,.drop-zone):focus-visible{outline-color:var(--tool-color)}

@@ -1706,6 +1706,11 @@
     const tabRect = activeTab.getBoundingClientRect();
     const x = tabRect.left - listRect.left;
     const y = tabRect.top - listRect.top;
+    const tabStyle = getComputedStyle(activeTab);
+    const toolColor = tabStyle.getPropertyValue("--tool-color").trim();
+    const toolRgb = tabStyle.getPropertyValue("--tool-rgb").trim();
+    if (toolColor) tabGlider.style.setProperty("--glider-color", toolColor);
+    if (toolRgb) tabGlider.style.setProperty("--glider-rgb", toolRgb);
     if (instant || prefersReduced()) tabGlider.style.transition = "none";
     tabGlider.style.width = `${tabRect.width}px`;
     tabGlider.style.height = `${tabRect.height}px`;
@@ -1900,28 +1905,17 @@
     zone.addEventListener("drop", resetPull);
   });
 
-  // 10. Liquid Heart (persisted locally in localStorage)
-  const heartBtn = $("#liquidHeartBtn");
-  if (heartBtn) {
-    const label = heartBtn.querySelector(".heart-label");
-    let saved = false;
-    try { saved = localStorage.getItem("ihatepdf_loved") === "1"; } catch {}
-    const paintHeart = (loved) => {
-      heartBtn.classList.toggle("is-loved", loved);
-      heartBtn.setAttribute("aria-pressed", String(loved));
-      if (label) label.textContent = loved ? "Loved" : "Love it";
+  // 10. Liquid Heart (on footer developer link buttons)
+  document.querySelectorAll(".footer-right .liquid-heart").forEach((btn) => {
+    const triggerPop = () => {
+      if (prefersReduced()) return;
+      btn.classList.remove("is-popping");
+      void btn.offsetWidth;
+      btn.classList.add("is-popping");
+      clearTimeout(btn._popTimer);
+      btn._popTimer = setTimeout(() => btn.classList.remove("is-popping"), 560);
     };
-    paintHeart(saved);
-    heartBtn.addEventListener("click", () => {
-      const next = !heartBtn.classList.contains("is-loved");
-      paintHeart(next);
-      try { localStorage.setItem("ihatepdf_loved", next ? "1" : "0"); } catch {}
-      if (next && !prefersReduced()) {
-        heartBtn.classList.remove("is-popping");
-        void heartBtn.offsetWidth;
-        heartBtn.classList.add("is-popping");
-        setTimeout(() => heartBtn.classList.remove("is-popping"), 560);
-      }
-    });
-  }
+    btn.addEventListener("pointerenter", triggerPop);
+    btn.addEventListener("click", triggerPop);
+  });
 })();
